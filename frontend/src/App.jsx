@@ -55,27 +55,32 @@ export default function App() {
     setSelectedAmbiguity(null)
   }
 
+  const handleBackToInput = () => {
+    setResult(null)
+    setSelectedAmbiguity(null)
+  }
+
   return (
     <div className="app-shell">
-      <Header />
-      <main className="main-layout">
+      <Header showBackAction={Boolean(result)} onBackToInput={handleBackToInput} />
+      {result ? (
+        <ResultsPanel
+          result={result}
+          analyzedText={analyzedText}
+          selectedAmbiguity={selectedAmbiguity}
+          onSelectAmbiguity={setSelectedAmbiguity}
+          onBackToInput={handleBackToInput}
+        />
+      ) : (
         <InputPanel
           description={description}
           onChange={handleDescriptionChange}
           onAnalyze={handleAnalyze}
           onClear={handleClear}
           loading={loading}
-        />
-        <ResultsPanel
-          result={result}
-          analyzedText={analyzedText}
-          loading={loading}
           error={error}
-          onRetry={handleAnalyze}
-          selectedAmbiguity={selectedAmbiguity}
-          onSelectAmbiguity={setSelectedAmbiguity}
         />
-      </main>
+      )}
     </div>
   )
 }

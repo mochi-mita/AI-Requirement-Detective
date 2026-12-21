@@ -100,7 +100,10 @@ def _extract_atomic_constraints(sentence: str) -> list[tuple[str, str, str]]:
     atomic: list[tuple[str, str, str]] = []
     patterns: list[tuple[re.Pattern[str], str, str]] = [
         (
-            re.compile(r"\b(\d[\d,]*\s+(?:concurrent\s+|registered\s+|active\s+|daily\s+)?(?:users?|employees?|visitors?|requests?))\b", re.IGNORECASE),
+            re.compile(
+                r"\b(\d[\d,]*\s+(?:concurrent\s+|registered\s+|active\s+|daily\s+)?(?:users?|employees?|visitors?|requests?|customers?|patients?|students?|doctors?))\b",
+                re.IGNORECASE,
+            ),
             "scalability",
             "Support {0}",
         ),
@@ -110,12 +113,15 @@ def _extract_atomic_constraints(sentence: str) -> list[tuple[str, str, str]]:
             "Support {0}",
         ),
         (
-            re.compile(r"\b(within\s+\d+(?:\.\d+)?\s*(?:ms|milliseconds?|s|sec|secs|seconds?))\b", re.IGNORECASE),
+            re.compile(
+                r"\b(within\s+(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:ms|milliseconds?|s|sec|secs|seconds?))\b",
+                re.IGNORECASE,
+            ),
             "performance",
             "Respond {0}",
         ),
         (
-            re.compile(r"\b(web-based|website|mobile-friendly|Android|iOS|desktop)\b", re.IGNORECASE),
+            re.compile(r"\b(web-based|website|mobile(?:\s+phones?|-friendly)?|Android|iOS|desktop(?:\s+computers?)?)\b", re.IGNORECASE),
             "constraint",
             "Platform: {0}",
         ),
@@ -143,7 +149,10 @@ def _extract_atomic_constraints(sentence: str) -> list[tuple[str, str, str]]:
             "Budget: {0}",
         ),
         (
-            re.compile(r"\b(\d+\s*(?:days?|weeks?|months?)\s*(?:deadline)?)\b", re.IGNORECASE),
+            re.compile(
+                r"\b((?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|eighteen|twenty-four)\s*(?:days?|weeks?|months?|years?)(?:\s+deadline)?|by\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}|before\s+the\s+end\s+of\s+the\s+year)\b",
+                re.IGNORECASE,
+            ),
             "constraint",
             "Timeline: {0}",
         ),

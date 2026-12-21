@@ -368,3 +368,98 @@ def test_ambiguities_include_impact_levels(fake_classify):
     assert impacts["modern"] == "low"
 
 
+def test_ecommerce_full_extraction_timeline_and_platforms(fake_classify):
+    text = (
+        "We want to develop an online e-commerce platform where customers can browse products, "
+        "search for items, add products to their shopping cart, and place orders. Users should be "
+        "able to register and log in using their email addresses. The system should support multiple "
+        "product categories and allow administrators to add, update, and remove products.\n\n"
+        "The website should be fast, secure, user-friendly, and capable of handling a large number "
+        "of customers simultaneously. Customers should receive notifications about their orders and "
+        "be able to track their delivery status. The platform should support online payments and "
+        "maintain customer order history.\n\n"
+        "We expect the website to work smoothly on mobile phones and desktop computers. Customer "
+        "information and payment details must be protected. The project should be completed within "
+        "six months with a budget of ₹8 lakh."
+    )
+    result = analyze(text, fake_classify)
+    req_texts = {r["text"] for r in result["requirements"]}
+    for expected in (
+        "Product browsing",
+        "Search and filtering",
+        "Shopping cart",
+        "Order placement",
+        "User registration",
+        "User login",
+        "Product category management",
+        "Admin management",
+        "Notifications",
+        "Status tracking",
+        "Online payments",
+        "Customer order history",
+        "Platform: mobile phones",
+        "Platform: desktop computers",
+        "Timeline: six months",
+        "Budget: ₹8 lakh",
+    ):
+        assert expected in req_texts
+
+    missing_topics = {m["topic"] for m in result["missing"]}
+    assert "timeline" not in missing_topics
+    assert "budget" not in missing_topics
+    assert "platform" not in missing_topics
+    assert "user_roles" not in missing_topics
+
+
+@pytest.mark.parametrize(
+    "timeline_phrase",
+    [
+        "within six months",
+        "in 12 weeks",
+        "by December 2027",
+        "before the end of the year",
+        "delivery in 90 days",
+    ],
+)
+def test_timeline_expressions_mark_timeline_present(fake_classify, timeline_phrase):
+    text = f"We need a web portal for staff to track requests, {timeline_phrase}."
+    result = analyze(text, fake_classify)
+    missing_topics = {m["topic"] for m in result["missing"]}
+    assert "timeline" not in missing_topics
+
+
+def test_cross_domain_number_word_latency_and_roles(fake_classify):
+    text = (
+        "We need a hospital management system where patients can register and book appointments. "
+        "Doctors manage appointments. The system must support 5,000 patients and respond within two seconds."
+    )
+    result = analyze(text, fake_classify)
+    req_texts = {r["text"] for r in result["requirements"]}
+    assert "Support 5,000 patients" in req_texts
+    assert "Respond within two seconds" in req_texts
+    missing_topics = {m["topic"] for m in result["missing"]}
+    assert "performance" not in missing_topics
+    assert "scale" not in missing_topics
+    assert "user_roles" not in missing_topics
+
+
+def test_cross_domain_atomic_features_extracted(fake_classify):
+    hospital = (
+        "Patients can register, book appointments, view prescriptions and access medical records."
+    )
+    h_reqs = {r["text"] for r in analyze(hospital, fake_classify)["requirements"]}
+    assert {"User registration", "Booking and appointments", "Prescription viewing", "Medical records management"}.issubset(h_reqs)
+
+    banking = (
+        "Customers can view account balances, transfer money, download transaction statements and manage beneficiaries."
+    )
+    b_reqs = {r["text"] for r in analyze(banking, fake_classify)["requirements"]}
+    assert {"Account balance viewing", "Money transfers", "Transaction statements", "Beneficiary management"}.issubset(b_reqs)
+
+    employee = (
+        "Employees can view salary slips, apply for leave, check attendance, approve leave requests and generate reports."
+    )
+    e_reqs = {r["text"] for r in analyze(employee, fake_classify)["requirements"]}
+    assert {"Salary slip viewing", "Leave application and approval", "Attendance tracking", "Report generation"}.issubset(e_reqs)
+
+

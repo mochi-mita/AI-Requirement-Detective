@@ -246,7 +246,7 @@ FEATURE_CATALOGUE: tuple[FeatureSpec, ...] = (
         id="admin",
         name="Admin management",
         patterns=(
-            re.compile(r"\badmin(?:istrator|s)?\b", re.IGNORECASE),
+            re.compile(r"\badmin(?:istrators?|s)?\b", re.IGNORECASE),
             re.compile(r"\bdashboard\b", re.IGNORECASE),
             re.compile(r"\bmanage\b", re.IGNORECASE),
         ),
@@ -282,6 +282,156 @@ FEATURE_CATALOGUE: tuple[FeatureSpec, ...] = (
                 "question": "What cancellation rules, time zone handling, and capacity limits apply to bookings?",
             },
         ),
+    ),
+    FeatureSpec(
+        id="browsing",
+        name="Product browsing",
+        patterns=(
+            re.compile(r"\bbrows(?:e|ing)\s+(?:products|items|catalog(?:ue)?)\b", re.IGNORECASE),
+        ),
+        hidden_requirements=("Product detail pages", "Pagination"),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="cart",
+        name="Shopping cart",
+        patterns=(
+            re.compile(r"\bshopping\s+cart\b", re.IGNORECASE),
+            re.compile(r"\badd\s+(?:products|items)\s+to\s+(?:their\s+)?cart\b", re.IGNORECASE),
+        ),
+        hidden_requirements=("Cart persistence", "Quantity updates"),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="orders",
+        name="Order placement",
+        patterns=(
+            re.compile(r"\bplace\s+orders?\b", re.IGNORECASE),
+        ),
+        hidden_requirements=("Order confirmation", "Order cancellation rules"),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="order_history",
+        name="Customer order history",
+        patterns=(
+            re.compile(r"\border\s+history\b", re.IGNORECASE),
+        ),
+        hidden_requirements=("Order invoice download",),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="categories",
+        name="Product category management",
+        patterns=(
+            re.compile(r"\b(?:multiple\s+)?product\s+categor(?:y|ies)\b", re.IGNORECASE),
+        ),
+        hidden_requirements=("Category hierarchy",),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="prescriptions",
+        name="Prescription viewing",
+        patterns=(re.compile(r"\bprescriptions?\b", re.IGNORECASE),),
+        hidden_requirements=("Prescription history",),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="medical_records",
+        name="Medical records management",
+        patterns=(re.compile(r"\b(?:medical|patient)\s+records?\b", re.IGNORECASE),),
+        hidden_requirements=("Access audit trail", "Record retention"),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="course_enrolment",
+        name="Course enrolment",
+        patterns=(re.compile(r"\benrol(?:l)?\s+in\s+courses?\b", re.IGNORECASE),),
+        hidden_requirements=("Enrolment confirmation",),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="lectures",
+        name="Recorded lectures",
+        patterns=(re.compile(r"\brecorded\s+lectures?\b", re.IGNORECASE),),
+        hidden_requirements=("Video streaming",),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="study_materials",
+        name="Study material downloads",
+        patterns=(re.compile(r"\bstudy\s+materials?\b", re.IGNORECASE),),
+        hidden_requirements=("Download access control",),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="examinations",
+        name="Online examinations and results",
+        patterns=(
+            re.compile(r"\bonline\s+examinations?\b", re.IGNORECASE),
+            re.compile(r"\bexamination\s+results?\b", re.IGNORECASE),
+        ),
+        hidden_requirements=("Timed submission", "Grade publishing"),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="account_balance",
+        name="Account balance viewing",
+        patterns=(re.compile(r"\baccount\s+balances?\b", re.IGNORECASE),),
+        hidden_requirements=("Real-time balance sync",),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="money_transfer",
+        name="Money transfers",
+        patterns=(re.compile(r"\btransfer\s+money\b", re.IGNORECASE),),
+        hidden_requirements=("Transfer limits", "Two-factor confirmation"),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="statements",
+        name="Transaction statements",
+        patterns=(re.compile(r"\btransaction\s+statements?\b", re.IGNORECASE),),
+        hidden_requirements=("PDF/CSV export",),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="beneficiaries",
+        name="Beneficiary management",
+        patterns=(re.compile(r"\bbeneficiar(?:y|ies)\b", re.IGNORECASE),),
+        hidden_requirements=("Beneficiary verification",),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="salary_slips",
+        name="Salary slip viewing",
+        patterns=(re.compile(r"\bsalary\s+slips?\b", re.IGNORECASE),),
+        hidden_requirements=("PDF download",),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="leave_management",
+        name="Leave application and approval",
+        patterns=(
+            re.compile(r"\bapply\s+for\s+leave\b", re.IGNORECASE),
+            re.compile(r"\bapprove\s+leave\s+requests?\b", re.IGNORECASE),
+        ),
+        hidden_requirements=("Leave balance tracking",),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="attendance",
+        name="Attendance tracking",
+        patterns=(re.compile(r"\bcheck\s+attendance\b", re.IGNORECASE),),
+        hidden_requirements=("Attendance history",),
+        questions=(),
+    ),
+    FeatureSpec(
+        id="reports",
+        name="Report generation",
+        patterns=(re.compile(r"\bgenerate\s+reports?\b", re.IGNORECASE),),
+        hidden_requirements=("Export formats",),
+        questions=(),
     ),
 )
 
@@ -559,7 +709,10 @@ MISSING_TOPICS: tuple[MissingTopicSpec, ...] = (
         why="No distinct user roles or permissions (such as admin or staff) are specified.",
         question="Which user roles exist in the system and what can each role do?",
         evidence_patterns=(
-            re.compile(r"\b(?:admin|staff|officer|role|roles)\b", re.IGNORECASE),
+            re.compile(
+                r"\b(?:admin|administrators?|staff|officer|role|roles|doctors?|teachers?|instructors?|students?|patients?|employees?|customers?)\b",
+                re.IGNORECASE,
+            ),
         ),
     ),
     MissingTopicSpec(
@@ -569,7 +722,10 @@ MISSING_TOPICS: tuple[MissingTopicSpec, ...] = (
         why="No concrete response time or latency target (e.g. in ms or seconds) is specified.",
         question="What page load and response times are acceptable?",
         evidence_patterns=(
-            re.compile(r"\b\d+(?:\.\d+)?\s*(?:ms|milliseconds?|s|sec|secs|seconds?)\b", re.IGNORECASE),
+            re.compile(
+                r"\b(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:ms|milliseconds?|s|sec|secs|seconds?)\b",
+                re.IGNORECASE,
+            ),
         ),
     ),
     MissingTopicSpec(
@@ -580,7 +736,7 @@ MISSING_TOPICS: tuple[MissingTopicSpec, ...] = (
         question="How many registered and concurrent users are expected?",
         evidence_patterns=(
             re.compile(
-                r"\b\d[\d,]*\s+(?:concurrent\s+|registered\s+|active\s+|daily\s+)?(?:users?|visitors?|requests?)\b",
+                r"\b\d[\d,]*\s+(?:concurrent\s+|registered\s+|active\s+|daily\s+)?(?:users?|visitors?|requests?|customers?|patients?|students?|employees?|doctors?)\b",
                 re.IGNORECASE,
             ),
         ),
@@ -606,7 +762,14 @@ MISSING_TOPICS: tuple[MissingTopicSpec, ...] = (
         question="What is the target launch date or delivery timeline?",
         evidence_patterns=(
             re.compile(r"\b(?:deadline|date)\b", re.IGNORECASE),
-            re.compile(r"\b\d+\s*(?:days?|weeks?|months?)\b", re.IGNORECASE),
+            re.compile(
+                r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|eighteen|twenty-four)\s*(?:days?|weeks?|months?|years?)\b",
+                re.IGNORECASE,
+            ),
+            re.compile(
+                r"\b(?:by\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}|before\s+the\s+end\s+of\s+the\s+year)\b",
+                re.IGNORECASE,
+            ),
         ),
     ),
     MissingTopicSpec(
