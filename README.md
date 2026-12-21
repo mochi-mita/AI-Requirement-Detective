@@ -1,119 +1,226 @@
 # AI Requirement Detective
 
-Finds missing information, ambiguity and hidden requirements in software project descriptions, then lists the questions to ask the client before development starts.
+Analyzes software project descriptions to uncover missing information, ambiguous phrasing, hidden requirements, and technical risks, then generates prioritized questions to ask the client before development begins.
 
-## Problem
-Client briefs such as "it should be fast and secure" leave decisions open. Unasked questions turn into rework. A grammar checker fixes the sentence; this tool examines what the sentence fails to say.
+## Overview
 
-## Features
-- Extracts what the client asked for
-- Suggests hidden requirements (registration implies password reset)
-- Highlights vague phrases in the original text
-- Lists missing information and technical risks
-- Generates prioritised questions
-- Shows a heuristic readiness score
+Early-stage client briefs often contain vague statements such as "the system should be fast, secure, and support a large number of users." Unresolved gaps and ambiguities lead to rework later in development.
 
-## Requirements
+AI Requirement Detective inspects a plain-text project description (20 to 5,000 characters) and returns a structured requirements case file: explicit requirements, implied hidden requirements, highlighted ambiguities with measurable alternatives, missing information, technical risks, prioritized client questions, and a heuristic readiness score.
 
-### Functional
-| ID | The system shall |
-|---|---|
-| FR1 | Accept a description of 20 to 5000 characters |
-| FR2 | Extract explicit requirements and classify them |
-| FR3 | Infer hidden requirements and show which feature caused each |
-| FR4 | Detect ambiguous phrases and suggest a measurable alternative |
-| FR5 | Report missing information with severity |
-| FR6 | Report technical risks with reasons |
-| FR7 | Generate up to 12 prioritised questions |
-| FR8 | Let the user copy the questions |
-| FR9 | Show clear empty, loading and error states |
+## Key Features
 
-### Non-functional
-| ID | Requirement |
-|---|---|
-| NFR1 | Runs locally on CPU with no paid API |
-| NFR2 | Model is loaded once at startup |
-| NFR3 | Descriptions are not stored or logged |
-| NFR4 | Usable on desktop and mobile, with keyboard access |
-| NFR5 | Core analysis is covered by automated tests |
+- **Explicit Requirement Extraction:** Identifies functional features and atomic constraints (scale, latency, security controls, budget, timeline, and platform) grounded in the original text.
+- **Hidden Requirement Inference:** Suggests related requirements based on common feature dependencies (for example, user registration often implies email/phone verification, password reset, and login), rather than treating them as guaranteed mandatory requirements.
+- **Interactive Ambiguity Highlighting:** Flags vague terms with exact character offsets, impact levels (`high`, `medium`, `low`), explanations, and measurable examples.
+- **Missing Information Checklist:** Checks for concrete evidence across key topics (user roles, performance, scale, security, timeline, platform, budget, integrations, hosting, data retention, and accessibility).
+- **Technical Risk Identification:** Flags risks based on detected features, unquantified scale, and missing security or project constraints.
+- **Prioritized Client Questions:** Generates up to 12 deduplicated, prioritized questions with one-click clipboard copy.
+- **Heuristic Readiness Score:** Computes a 0–100 readiness estimate based on missing topics and ambiguities.
 
-### Software
-Python 3.11 or 3.12, Node.js 22.12+, Git, and internet access for the first model download. Allow a few GB of free disk space for dependencies.
+## How It Works
 
-## Tech stack
-React and Vite (frontend), FastAPI (backend), Hugging Face Transformers with `MoritzLaurer/deberta-v3-base-zeroshot-v2.0`, rule-based NLP in Python, REST API.
-
-## How it works
-Description → sentence classification (zero-shot) → feature, ambiguity and gap detection (rules) → risks and questions → dashboard
-
-The model is pretrained and used as is. It classifies sentences and the project domain. The other results come from a curated rule base.
-
-## Setup
-```bash
-git clone <your-repository-url>
-cd AI-Requirement-Detective
-cp .env.example .env        # Windows: copy .env.example .env
+```text
+Project Description
+  → Zero-Shot Classification (sentence categories & project domain)
+  → Rule-Based Knowledge Base (features, negations, ambiguities, gaps, risks)
+  → Prioritized Questions & Readiness Score
+  → Interactive Case File Dashboard
 ```
 
-Backend:
+The application uses a **hybrid NLP** approach—no generative LLM is used:
+
+- **Pretrained Zero-Shot Model (`MoritzLaurer/deberta-v3-base-zeroshot-v2.0`):** Classifies sentences into requirement categories and predicts the overall project domain.
+- **Curated Python Rule Base:** Handles atomic requirement extraction, negation detection, hidden requirement inference, ambiguity matching, missing-information checks, technical risk rules, and question generation.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, Vite 8, JavaScript (JSX), Plain CSS |
+| Backend | Python 3.11, FastAPI, Uvicorn, Pydantic 2, python-dotenv |
+| NLP / ML | Hugging Face Transformers 5, PyTorch, SentencePiece (`MoritzLaurer/deberta-v3-base-zeroshot-v2.0`) |
+| Testing | pytest, httpx |
+
+## System Requirements
+
+- **Python:** 3.11 or 3.12
+- **Node.js:** 22.12 or newer
+- **Hardware & Network:** Runs locally on CPU (no GPU or paid API key required). Internet access and several GB of free disk space are required on first startup to download the Hugging Face model weights.
+
+## Installation and Setup
+
+Unless otherwise specified, run the commands below from the repository root (`AI-Requirement-Detective/`).
+
+1. **Clone the repository and configure environment variables:**
+
+   ```bash
+   git clone https://github.com/mochi-mita/AI-Requirement-Detective.git
+   cd AI-Requirement-Detective
+   ```
+
+   **macOS / Linux:**
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   **Windows (Command Prompt):**
+
+   ```cmd
+   copy .env.example .env
+   ```
+
+2. **Set up the backend** (use `python3.11`, or `python3` / `python` if `python3.11` is not on your `PATH`, as long as it is Python 3.11 or 3.12):
+
+   **macOS / Linux:**
+
+   ```bash
+   cd backend
+   python3.11 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   cd ..
+   ```
+
+   **Windows (Command Prompt):**
+
+   ```cmd
+   cd backend
+   python -m venv .venv
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   cd ..
+   ```
+
+3. **Set up the frontend:**
+
+   ```bash
+   cd frontend
+   npm install
+   cd ..
+   ```
+
+## Running the Application
+
+Start the backend and frontend in two separate terminals.
+
+**Terminal 1 — Backend (FastAPI):**
+
 ```bash
 cd backend
-python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-Frontend (second terminal):
+**Terminal 2 — Frontend (Vite):**
+
 ```bash
 cd frontend
-npm install
 npm run dev
 ```
 
-Open http://localhost:5173. API docs are at http://localhost:8000/docs.
+- **Application UI:** `http://localhost:5173`
+- **Interactive API Docs:** `http://localhost:8000/docs`
 
-## API
-| Method | Path | Purpose |
+> **Note:** On the first run, FastAPI downloads `MoritzLaurer/deberta-v3-base-zeroshot-v2.0` from Hugging Face during startup and caches it locally. This initial download can take several minutes depending on your internet speed and requires sufficient disk space. Subsequent startups load from the local cache.
+
+## API Reference
+
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/health` | Server and model status |
-| POST | `/api/analyze` | Body: `{"description": "..."}` |
+| `GET` | `/api/health` | Returns server status and whether the model is loaded (`{"status": "ok", "model_loaded": true}`). |
+| `POST` | `/api/analyze` | Analyzes a project description (20–5,000 characters after trimming; returns `422` otherwise, or `503` if the model is unavailable). |
 
-## Tests
+**Example Request (`POST /api/analyze`):**
+
+```json
+{
+  "description": "We need a website where people can register, submit complaints and track their applications. It should be fast, secure and support a large number of users."
+}
+```
+
+**Example Response (`200 OK`, abbreviated):**
+
+```json
+{
+  "domain": { "label": "complaint or service portal", "confidence": 0.9947 },
+  "requirements": [
+    { "id": "R1", "text": "User registration", "type": "functional", "evidence": "register" }
+  ],
+  "hidden_requirements": [
+    { "text": "Password reset", "because": "User registration" }
+  ],
+  "missing": [
+    { "topic": "timeline", "label": "Timeline", "severity": "high", "why": "No delivery deadline or project timeline has been specified." }
+  ],
+  "ambiguities": [
+    {
+      "phrase": "fast",
+      "start": 106,
+      "end": 110,
+      "impact": "high",
+      "reason": "The term 'fast' does not specify an acceptable response or load time.",
+      "measurable_example": "95% of requests finish within 500 ms."
+    }
+  ],
+  "risks": [
+    { "title": "Personal data exposure", "level": "high", "reason": "User registration or personal data is present without concrete security controls." }
+  ],
+  "questions": [
+    { "priority": "high", "topic": "performance", "question": "What page load and response times are acceptable?" }
+  ],
+  "readiness_score": 37,
+  "summary": { "requirements": 8, "missing": 10, "ambiguities": 4, "questions": 12 }
+}
+```
+
+## Running Tests
+
+The backend test suite uses a deterministic fake classifier so tests run offline without downloading model weights:
+
 ```bash
 cd backend
-pytest
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python -m pytest -v
 ```
 
 ## Limitations
-- English only
-- Rules can miss unusual wording or flag harmless words
-- The score is a heuristic, not a measured quality metric
-- Output supports, and does not replace, a requirements discussion
 
-## Screenshots
-Store screenshots in `docs/screenshots/` after starting both servers and opening `http://localhost:5173`.
+- **English only:** The zero-shot model and rule base only support English descriptions.
+- **Rule-based coverage:** Curated patterns can miss unusual wording or flag harmless terms in unexpected contexts.
+- **Heuristic readiness score:** The 0–100 score is a deterministic heuristic based on missing topics and ambiguities, not a statistical measure of project quality.
+- **Decision support:** Output is intended to guide a requirements discovery conversation, not replace human judgment.
 
-## Troubleshooting
-- **First-run model download:** `MoritzLaurer/deberta-v3-base-zeroshot-v2.0` is downloaded from Hugging Face on first startup (~1.5 GB) and cached locally.
-- **Offline startup with cache:** If offline with an existing Hugging Face cache, startup may pause ~45–50s while Hub metadata requests time out before falling back to the local cache.
-- **`503` on `/api/analyze`:** Check `GET /api/health`. If `model_loaded` is `false`, verify disk space, Python 3.11/3.12, and network access for the initial model download.
+## Project Structure
 
-## Evaluation and Findings
-
-- **Methodology:** Evaluated 15 varied project descriptions against independently defined expectations using the local `MoritzLaurer/deberta-v3-base-zeroshot-v2.0` model on CPU (`backend/tests/evaluate_real_model.py`).
-- **Categories tested (15 total):** E-commerce (3), Booking and reservation (3), Education platforms (3), Healthcare applications (3), and Other software / edge cases including precise metrics, deliberately vague briefs, and negations (3).
-- **Domain classification:** 14 of 15 descriptions matched the expected domain (confidences `0.4103` to `0.9905`). One B2B wholesale marketplace brief (`E2`) was classified as `other software` (`0.5992`).
-- **False positives discovered & fixed:** `"Users cannot register"` in `O3` previously triggered `User registration` (and the `Personal data exposure` risk) because `NEGATION_PREFIX_PATTERN` only checked `no`, `not`, and `without`. Expanded `NEGATION_PREFIX_PATTERN` in `backend/knowledge.py` to also cover `cannot`, `can't`, `won't`, `never`, `do not`, `don't`, `does not`, and `doesn't`, and added a regression test.
-- **Thresholds:** Retained `SENTENCE_THRESHOLD = 0.60` and `DOMAIN_THRESHOLD = 0.40` in `backend/knowledge.py`, as they produced clean separation across all 15 cases without excessive false positives.
-- **Remaining limitations:** First-time model loading from cache in offline environments can take ~50s while Hugging Face Hub checks time out; live browser testing requires Chrome remote debugging or manual inspection at `http://localhost:5173`.
-
-## Phase 5.1 — Analysis Quality Refinement
-
-- **Problems discovered:** Broad sentence-level requirements were repeated under multiple quality categories (e.g. an HR system sentence appearing as both `constraint` and `scalability`); HR, inventory, and project management domains fell back to `other software`; and ambiguity items lacked their impact level in the UI.
-- **Fixes implemented:**
-  - Added `_extract_atomic_constraints` and normalized-text deduplication in `backend/analyzer.py` so numeric scale, latency, platform, security controls, backups, budget, and timeline are extracted as atomic requirements with one primary type.
-  - Added `"human resources management"`, `"inventory management"`, and `"project management"` to `DOMAIN_LABELS` in `backend/knowledge.py`.
-  - Exposed `"impact"` (`high`, `medium`, `low`) on every ambiguity object and rendered it in `frontend/src/components/ResultsPanel.jsx`.
-  - Audited the `"Copy description"` text issue: no such button or state-appending code exists in the frontend; it was an artifact of manual copy-pasting.
-- **Verification:** `44` backend tests pass in `0.22s` and `npm run build` succeeds in `117ms`.
+```text
+AI-Requirement-Detective/
+├── backend/
+│   ├── main.py              # FastAPI app, lifespan model loader, and API routes
+│   ├── analyzer.py          # Core hybrid NLP analysis engine
+│   ├── knowledge.py         # Curated feature, ambiguity, and checklist rules
+│   ├── requirements.txt     # Pinned Python dependencies
+│   └── tests/
+│       ├── test_analyzer.py
+│       ├── test_api.py
+│       └── evaluate_real_model.py
+├── frontend/
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── api.js
+│       ├── App.jsx
+│       ├── App.css
+│       ├── main.jsx
+│       └── components/
+│           ├── Header.jsx
+│           ├── InputPanel.jsx
+│           ├── AnalysisCard.jsx
+│           └── ResultsPanel.jsx
+├── .env.example
+├── .gitignore
+├── IMPLEMENTATION_PLAN.md
+└── README.md
+```
